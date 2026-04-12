@@ -666,9 +666,9 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
     <div class="news-wrap">
       <button class="news-toggle" id="newsToggle" onclick="toggleNews()">
         <div class="news-left">
-          <span class="news-title">📰 Pre-Market News</span>
-          <span class="news-live">LIVE</span>
-          <span class="news-hint">tap to expand</span>
+          <span class="news-title">📰 Market News</span>
+          <span id="newsLiveBadge" style="font-family:var(--mono);font-size:9px;color:var(--t3);padding:1px 6px;border-radius:3px;background:#1A1A1A;border:1px solid var(--line2)">Loading...</span>
+          <span class="news-hint" id="newsHint">tap to expand</span>
         </div>
         <span class="news-arr" id="newsArr">▼</span>
       </button>
@@ -895,18 +895,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 const PW  = '2026';
 const VER = 'pe4';
 
-// ── NEWS DATA (declared first — used in initNews before other consts) ─
-const NEWS_T=[
-  {c:'var(--g)',h:'Iran ceasefire confirmed — 2-week deal. Strait of Hormuz reopening.',cl:'t-bull',i:'BULLISH',tk:'BROAD MKT',tm:'6:02 AM PST'},
-  {c:'var(--g)',h:'GOOGL premarket — Broadcom/Anthropic AI deal + ceasefire tailwind.',cl:'t-bull',i:'BULLISH',tk:'GOOGL',tm:'6:15 AM PST'},
-  {c:'var(--r)',h:'Oil WTI -16% to $94.41. XOM CVX COP gapping down hard.',cl:'t-bear',i:'BEARISH',tk:'XOM CVX COP',tm:'6:18 AM PST'},
-  {c:'var(--a)',h:'FOMC minutes 2 PM ET — close all 0DTE before this.',cl:'t-warn',i:'CAUTION',tk:'SPY QQQ',tm:'6:20 AM PST'},
-  {c:'var(--a)',h:'PCE tomorrow · CPI Friday · Half size after 11 AM.',cl:'t-neut',i:'WATCH',tk:'MACRO',tm:'6:25 AM PST'},
-];
-const NEWS_Y=[
-  {c:'var(--g)',h:'Dow +1,325pts. S&P +2.5%, Nasdaq +2.8%. Largest Dow gain since April 2025.',cl:'t-bull',i:'BULLISH',tk:'DJI SPY QQQ',tm:'4:05 PM PST'},
-  {c:'var(--r)',h:'Israel struck Lebanon post-ceasefire. Fragile — watch for reversal risk.',cl:'t-bear',i:'RISK',tk:'BROAD MKT',tm:'9:30 PM ET'},
-];
+// ── NEWS DATA (removed — now fetched live from Finnhub API) ─
 
 // Watchlist — subscribed via WebSocket, scanned by TA
 const WATCH = [
@@ -2374,43 +2363,314 @@ function initClock(){
 
 // ── NEWS ──────────────────────────────────────────────────
 
-function mkNI(arr){return arr.map(n=>`<div class="ni-row"><div class="ni-dot" style="background:${n.c}"></div><div><div class="ni-hl">${n.h}</div><div class="ni-meta"><span class="tag ${n.cl}">${n.i}</span><span class="t-tick">${n.tk}</span><span class="t-time">${n.tm}</span></div></div></div>`).join('');}
+// ── LIVE NEWS (Finnhub API) ───────────────────────────────
+let newsCache = {general:[], company:[], ah:[], fetched:0};
+let newsFetching = false;
+
+async function fetchNews(){
+  if(!fhKey){
+    newsCache.noKey = true;
+    return null;
+  }
+  // Basic key sanity check — Finnhub keys are ~20 chars
+  if(fhKey.length < 10){
+    newsCache.noKey = true;
+    return null;
+  }
+  if(newsFetching) return newsCache.fetched ? newsCache : null;
+  // Cache for 10 minutes
+  if(newsCache.fetched && Date.now()-newsCache.fetched < 10*60*1000) return newsCache;
+  newsFetching = true;
+  newsCache.noKey = false;
+
+  const today = new Date().toISOString().split('T')[0];
+  const yest  = new Date(Date.now()-86400000).toISOString().split('T')[0];
+
+  try{
+    // General market news — single fetch, handles CORS gracefully
+    const gRes = await fetch(
+      `https://finnhub.io/api/v1/news?category=general&token=${fhKey}`,
+      {method:'GET', headers:{}}
+    );
+
+    if(gRes.status===401||gRes.status===403){
+      newsFetching=false;
+      newsCache.badKey=true;
+      return null;
+    }
+
+    if(!gRes.ok){
+      newsFetching=false;
+      console.warn('News fetch HTTP error:',gRes.status);
+      return null;
+    }
+
+    const gData = await gRes.json();
+    newsCache.badKey = false;
+
+    // Dedupe by headline
+    const seen = new Set();
+    const general = (Array.isArray(gData) ? gData : [])
+      .filter(n=>n.headline && n.datetime)
+      .filter(n=>{ if(seen.has(n.headline)) return false; seen.add(n.headline); return true; })
+      .sort((a,b)=>b.datetime-a.datetime)
+      .slice(0,40);
+
+    // Company news — only fetch if general succeeded, with rate limiting
+    const companyNews = [];
+    const topTickers = scanTickers.slice(0,4); // use their actual scan list
+    for(const sym of topTickers){
+      try{
+        const cRes = await fetch(
+          `https://finnhub.io/api/v1/company-news?symbol=${sym}&from=${yest}&to=${today}&token=${fhKey}`,
+          {method:'GET', headers:{}}
+        );
+        if(cRes.ok){
+          const cData = await cRes.json();
+          (Array.isArray(cData)?cData:[]).slice(0,4).forEach(n=>{
+            if(n.headline&&!seen.has(n.headline)){
+              seen.add(n.headline);
+              companyNews.push({...n,_sym:sym});
+            }
+          });
+        }
+      }catch(e){}
+      await new Promise(r=>setTimeout(r,200));
+    }
+
+    newsCache = {
+      general,
+      company: companyNews.sort((a,b)=>b.datetime-a.datetime),
+      fetched: Date.now(),
+      badKey: false,
+      noKey: false
+    };
+
+  }catch(e){
+    console.warn('News fetch error:',e);
+    // "Failed to fetch" = network error or CORS
+    // Most likely cause: bad/expired key stored from before
+    newsCache.fetchError = e.message;
+    newsFetching=false;
+    return null;
+  }
+
+  newsFetching=false;
+  return newsCache;
+}
+
+function tsToTime(ts){
+  // Finnhub datetime is unix seconds
+  const d = new Date(ts*1000);
+  return d.toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',hour12:true})+' PST';
+}
+
+function tsToDate(ts){
+  const d = new Date(ts*1000);
+  return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'America/Los_Angeles'});
+}
+
+function isToday(ts){
+  const d = new Date(ts*1000);
+  const now = new Date();
+  return d.toDateString() === now.toDateString();
+}
+
+function isYesterday(ts){
+  const d = new Date(ts*1000);
+  const yest = new Date(Date.now()-86400000);
+  return d.toDateString() === yest.toDateString();
+}
+
+function isAfterHours(ts){
+  const d = new Date(ts*1000);
+  const pst = new Date(d.toLocaleString('en-US',{timeZone:'America/Los_Angeles'}));
+  const h = pst.getHours();
+  return h>=13 && h<=23;
+}
+
+function sentimentColor(n){
+  const hl = (n.headline||'').toLowerCase();
+  const bull = ['surges','jumps','rallies','beats','record','upgrade','buy','strong','growth','profit','gain','up '];
+  const bear = ['falls','drops','slumps','misses','downgrade','sell','weak','loss','decline','crash','plunge','down ','cuts'];
+  if(bull.some(w=>hl.includes(w))) return {c:'var(--g)',cl:'t-bull',i:'BULLISH'};
+  if(bear.some(w=>hl.includes(w))) return {c:'var(--r)',cl:'t-bear',i:'BEARISH'};
+  return {c:'var(--a)',cl:'t-neut',i:'MARKET'};
+}
+
+function buildNewsItem(n, sym){
+  const {c,cl,i} = sentimentColor(n);
+  const time = tsToTime(n.datetime);
+  const ticker = sym || n.related || '';
+  const src = n.source || '';
+  return `<div class="ni-row">
+    <div class="ni-dot" style="background:${c}"></div>
+    <div style="flex:1;min-width:0">
+      <div class="ni-hl">${n.headline}</div>
+      <div class="ni-meta">
+        <span class="tag ${cl}">${i}</span>
+        ${ticker?`<span class="t-tick">${ticker}</span>`:''}
+        <span class="t-time">${time}</span>
+        ${src?`<span class="t-time">· ${src}</span>`:''}
+        ${n.url?`<a href="${n.url}" target="_blank" style="font-family:var(--mono);font-size:9px;color:var(--bl);text-decoration:none;padding:1px 5px;border:1px solid var(--blb);border-radius:3px;background:var(--blbg)">↗ Read</a>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildNewsLoading(){
+  return `<div style="padding:20px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--t3)">
+    <div style="animation:pulse 1s infinite;margin-bottom:6px">⏳</div>
+    Fetching real news from Finnhub...
+  </div>`;
+}
+
+function buildNewsNoKey(){
+  return `<div style="padding:16px 13px;font-family:var(--mono);font-size:10px;color:var(--t3);line-height:2">
+    Add your Finnhub key in <button onclick="goTab('setup')" style="background:var(--blbg);color:var(--bl);border:1px solid var(--blb);border-radius:4px;padding:1px 8px;font-family:var(--mono);font-size:10px;cursor:pointer">Setup</button> to load real market news.
+  </div>`;
+}
+
+function buildNewsError(){
+  return `<div style="padding:16px 13px;font-family:var(--mono);font-size:10px;color:var(--t3);line-height:2">
+    Could not load news — check your Finnhub key or try again in a moment.
+    <button onclick="refreshNews()" style="background:var(--abg);color:var(--a);border:1px solid var(--ab);border-radius:4px;padding:2px 10px;font-family:var(--mono);font-size:10px;cursor:pointer;margin-left:6px">Retry</button>
+  </div>`;
+}
+
+async function refreshNews(){
+  newsCache.fetched = 0; // force refetch
+  await loadAllNews();
+}
+
+async function loadAllNews(){
+  const now = new Date();
+  const td = now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'America/Los_Angeles'});
+  const yd = new Date(now-86400000).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'America/Los_Angeles'});
+
+  // Update date labels
+  const s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  s('newsTodayDate',td); s('newsYestDate',yd);
+  const pmDate = document.getElementById('pmDate'); if(pmDate) pmDate.textContent = td;
+
+  if(!fhKey){
+    const noKey = buildNewsNoKey();
+    ['newsTodayItems','newsYestItems'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=noKey;});
+    const pm=document.getElementById('pmContent'); if(pm) pm.innerHTML=`<div class="news-group"><div class="news-group-hdr"><span class="ng-lbl">Market News</span></div>${noKey}</div>`;
+    const po=document.getElementById('poContent'); if(po) po.innerHTML=`<div class="news-group"><div class="news-group-hdr"><span class="ng-lbl">After Hours</span></div>${noKey}</div>`;
+    // Update badge
+    const badge=document.getElementById('newsLiveBadge');
+    if(badge){badge.textContent='No key';badge.style.cssText='font-family:var(--mono);font-size:9px;color:var(--t3);padding:1px 6px;border-radius:3px;background:#1A1A1A;border:1px solid var(--line2)';}
+    return;
+  }
+
+  // Show loading state
+  const loading = buildNewsLoading();
+  ['newsTodayItems','newsYestItems'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=loading;});
+  const pm=document.getElementById('pmContent'); if(pm) pm.innerHTML=`<div class="news-group"><div class="news-group-hdr"><span class="ng-lbl">Loading...</span></div>${loading}</div>`;
+  const po=document.getElementById('poContent'); if(po) po.innerHTML=`<div class="news-group"><div class="news-group-hdr"><span class="ng-lbl">Loading...</span></div>${loading}</div>`;
+
+  const cache = await fetchNews();
+
+  if(!cache || (!cache.general?.length && !cache.company?.length)){
+    let errMsg;
+    if(newsCache.badKey){
+      errMsg = `<div style="padding:16px 13px;font-family:var(--mono);font-size:10px;color:var(--r);line-height:2">
+        ❌ Finnhub key rejected. Go to <button onclick="goTab('setup')" style="background:var(--rbg);color:var(--r);border:1px solid var(--rb);border-radius:4px;padding:1px 8px;font-family:var(--mono);font-size:10px;cursor:pointer">Setup</button> and re-enter your key.
+      </div>`;
+    } else if(newsCache.fetchError){
+      errMsg = `<div style="padding:16px 13px;font-family:var(--mono);font-size:10px;color:var(--t3);line-height:2">
+        Network error loading news. Check your connection and 
+        <button onclick="refreshNews()" style="background:var(--abg);color:var(--a);border:1px solid var(--ab);border-radius:4px;padding:2px 10px;font-family:var(--mono);font-size:10px;cursor:pointer">Retry</button>
+      </div>`;
+    } else {
+      errMsg = buildNewsError();
+    }
+    const badge=document.getElementById('newsLiveBadge');
+    if(badge){badge.textContent='Error';badge.style.cssText='font-family:var(--mono);font-size:9px;color:var(--r);padding:1px 6px;border-radius:3px;background:var(--rbg);border:1px solid var(--rb)';}
+    ['newsTodayItems','newsYestItems'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=errMsg;});
+    if(pm) pm.innerHTML=`<div class="news-group"><div class="news-group-hdr"><span class="ng-lbl">Error</span></div>${errMsg}</div>`;
+    if(po) po.innerHTML=`<div class="news-group"><div class="news-group-hdr"><span class="ng-lbl">Error</span></div>${errMsg}</div>`;
+    return;
+  }
+
+  const allNews = [...cache.general, ...cache.company].sort((a,b)=>b.datetime-a.datetime);
+  const todayNews = allNews.filter(n=>isToday(n.datetime));
+  const yesterdayNews = allNews.filter(n=>isYesterday(n.datetime));
+  const ahNews = allNews.filter(n=>isAfterHours(n.datetime)&&(isToday(n.datetime)||isYesterday(n.datetime)));
+
+  // ── PLAYS DROPDOWN (today only, top 8) ─────────────────
+  const todayTop = todayNews.slice(0,8);
+  const nte=document.getElementById('newsTodayItems');
+  const nye=document.getElementById('newsYestItems');
+  if(nte) nte.innerHTML = todayTop.length ? todayTop.map(n=>buildNewsItem(n,n._sym)).join('') : '<div style="padding:12px 13px;font-family:var(--mono);font-size:10px;color:var(--t3)">No news yet today — check back after 4 AM PST</div>';
+  if(nye) nye.innerHTML = yesterdayNews.slice(0,5).map(n=>buildNewsItem(n,n._sym)).join('') || '<div style="padding:12px 13px;font-family:var(--mono);font-size:10px;color:var(--t3)">No news found</div>';
+
+  // Update dropdown header badge
+  const badge = document.getElementById('newsLiveBadge');
+  const hint  = document.getElementById('newsHint');
+  if(badge && todayTop.length){
+    badge.textContent = 'LIVE';
+    badge.style.cssText = 'font-family:var(--mono);font-size:9px;color:var(--g);padding:1px 6px;border-radius:3px;background:var(--gbg);border:1px solid var(--gb);animation:pulse 2s infinite';
+  } else if(badge){
+    badge.textContent = 'No key';
+    badge.style.cssText = 'font-family:var(--mono);font-size:9px;color:var(--t3);padding:1px 6px;border-radius:3px;background:#1A1A1A;border:1px solid var(--line2)';
+  }
+  if(hint && todayTop.length) hint.textContent = todayTop.length+' stories today · tap to expand';
+
+  // ── PRE-MARKET PAGE (full feed) ─────────────────────────
+  if(pm){
+    const preItems = todayNews.slice(0,20);
+    const yestItems = yesterdayNews.slice(0,10);
+    pm.innerHTML = `
+    <div class="news-group">
+      <div class="news-group-hdr">
+        <span class="ng-lbl">Today</span><span class="ng-date">${td}</span>
+        <span class="news-live" style="margin-left:auto">LIVE</span>
+        <button onclick="refreshNews()" style="background:transparent;border:none;font-family:var(--mono);font-size:9px;color:var(--bl);cursor:pointer;margin-left:8px">↻ Refresh</button>
+      </div>
+      ${preItems.length ? preItems.map(n=>buildNewsItem(n,n._sym)).join('') : buildNewsError()}
+    </div>
+    <div class="news-group">
+      <div class="news-group-hdr"><span class="ng-lbl">Yesterday</span><span class="ng-date">${yd}</span></div>
+      ${yestItems.length ? yestItems.map(n=>buildNewsItem(n,n._sym)).join('') : '<div style="padding:12px 13px;font-family:var(--mono);font-size:10px;color:var(--t3)">No news</div>'}
+    </div>`;
+  }
+
+  // ── POST-MARKET PAGE (after-hours news + last 4 hours) ──
+  if(po){
+    const ahItems = ahNews.slice(0,15);
+    const recentItems = allNews.filter(n=>{
+      const age = Date.now() - n.datetime*1000;
+      return age < 8*60*60*1000; // last 8 hours
+    }).slice(0,10);
+
+    po.innerHTML = `
+    <div class="news-group">
+      <div class="news-group-hdr">
+        <span class="ng-lbl">After Hours & AH</span>
+        <span class="ng-date">${td}</span>
+        <button onclick="refreshNews()" style="background:transparent;border:none;font-family:var(--mono);font-size:9px;color:var(--bl);cursor:pointer;margin-left:auto">↻ Refresh</button>
+      </div>
+      ${ahItems.length ? ahItems.map(n=>buildNewsItem(n,n._sym)).join('') : '<div style="padding:12px 13px;font-family:var(--mono);font-size:10px;color:var(--t3)">No after-hours news yet</div>'}
+    </div>
+    <div class="news-group">
+      <div class="news-group-hdr"><span class="ng-lbl">Last 8 Hours</span></div>
+      ${recentItems.length ? recentItems.map(n=>buildNewsItem(n,n._sym)).join('') : '<div style="padding:12px 13px;font-family:var(--mono);font-size:10px;color:var(--t3)">No recent news</div>'}
+    </div>`;
+  }
+}
 
 function initNews(){
   const now=new Date();
   const td=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'America/Los_Angeles'});
   const yd=new Date(now-86400000).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'America/Los_Angeles'});
   const s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
-  s('newsTodayDate',td);s('newsYestDate',yd);
-  const nte=document.getElementById('newsTodayItems');if(nte)nte.innerHTML=mkNI(NEWS_T);
-  const nye=document.getElementById('newsYestItems');if(nye)nye.innerHTML=mkNI(NEWS_Y);
-
-  // Pre-market page
-  const pm=document.getElementById('pmContent');
-  if(pm)pm.innerHTML=`
-  <div class="news-group">
-    <div class="news-group-hdr"><span class="ng-lbl">Today</span><span class="ng-date">${td}</span><span class="news-live" style="margin-left:auto">LIVE</span></div>
-    ${mkNI(NEWS_T)}
-  </div>
-  <div class="news-group">
-    <div class="news-group-hdr"><span class="ng-lbl">Yesterday</span><span class="ng-date">${yd}</span></div>
-    ${mkNI(NEWS_Y)}
-  </div>`;
-
-  // Post-market page
-  const po=document.getElementById('poContent');
-  if(po)po.innerHTML=`
-  <div class="news-group">
-    <div class="news-group-hdr"><span class="ng-lbl">After Hours</span><span class="ng-date">Wed Apr 8 · 4–8 PM PST</span></div>
-    <div class="ni-row"><div class="ni-dot" style="background:var(--g)"></div><div><div class="ni-hl">QQQ AH $606.33 — Nasdaq futures +1% overnight on ceasefire.</div><div class="ni-meta"><span class="tag t-bull">BULLISH AH</span><span class="t-tick">QQQ</span><span class="t-time">5:45 PM PST</span></div></div></div>
-    <div class="ni-row"><div class="ni-dot" style="background:var(--g)"></div><div><div class="ni-hl">GOOGL AH — 312.5C deep ITM. Est $8–10 at tomorrow open.</div><div class="ni-meta"><span class="tag t-bull">BULLISH AH</span><span class="t-tick">GOOGL</span><span class="t-time">6:12 PM PST</span></div></div></div>
-    <div class="ni-row"><div class="ni-dot" style="background:var(--r)"></div><div><div class="ni-hl">XOM AH -3.8% on oil crash. PUT setup forming for tomorrow.</div><div class="ni-meta"><span class="tag t-bear">BEARISH AH</span><span class="t-tick">XOM CVX</span><span class="t-time">6:30 PM PST</span></div></div></div>
-  </div>
-  <div class="news-group">
-    <div class="news-group-hdr"><span style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--cy)">📋 Tomorrow Setup</span></div>
-    <div class="ni-row"><div class="ni-dot" style="background:var(--cy)"></div><div><div class="ni-hl">FOMC minutes 2 PM ET — close all 0DTE before 1:30 PM ET.</div><div class="ni-meta"><span class="tag" style="background:rgba(0,229,255,.08);color:var(--cy);border:1px solid rgba(0,229,255,.25)">KEY EVENT</span><span class="t-tick">SPY QQQ</span><span class="t-time">2:00 PM ET</span></div></div></div>
-    <div class="ni-row"><div class="ni-dot" style="background:var(--g)"></div><div><div class="ni-hl">Auto-scan fires at 6:30 AM PST — TOTD updates automatically in Plays.</div><div class="ni-meta"><span class="tag t-bull">AUTO</span><span class="t-tick">POCKET EDGE</span><span class="t-time">6:30 AM PST</span></div></div></div>
-  </div>`;
+  s('newsTodayDate',td); s('newsYestDate',yd);
+  // Load real news
+  loadAllNews();
+  // Auto-refresh every 10 minutes
+  setInterval(()=>{ newsCache.fetched=0; loadAllNews(); }, 10*60*1000);
 }
 
 function toggleNews(){
@@ -2421,6 +2681,8 @@ function toggleNews(){
   if(body) body.classList.toggle('open',newsOpen);
   if(arr)  arr.classList.toggle('open',newsOpen);
   if(toggle) toggle.classList.toggle('open',newsOpen);
+  // Load news on first open
+  if(newsOpen && fhKey && !newsCache.fetched) loadAllNews();
 }
 
 // ── ALERT POPUP ───────────────────────────────────────────
