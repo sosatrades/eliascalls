@@ -194,7 +194,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .card-put{border:1px solid var(--rb);border-top:3px solid var(--r)}
 .card-pin{border:1px solid var(--gb);border-top:3px solid var(--g)}
 .card-empty{border:1px solid var(--line);border-top:3px solid var(--t3)}
-.badge{position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:2px 8px;border-radius:3px;color:#000}
+.badge{position:absolute;top:12px;left:14px;font-family:var(--mono);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:2px 8px;border-radius:3px;color:#000}
 .badge-a{background:var(--a)}.badge-p{background:var(--pu)}.badge-g{background:var(--g)}
 .updated-tag{padding:6px 14px 0;display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;color:var(--g)}
 .upd-dot{width:5px;height:5px;border-radius:50%;background:var(--g);animation:pulse .8s infinite;flex-shrink:0}
@@ -203,7 +203,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .card-sub{font-family:var(--mono);font-size:10px;color:var(--t3);margin-top:3px}
 .card-strat{font-family:var(--mono);font-size:10px;color:var(--pu);margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
 .card-price{font-family:var(--mono);font-size:13px;font-weight:600;margin-top:4px}
-.card-right{text-align:right;padding-right:60px}
+.card-right{text-align:right;padding-right:0;min-width:90px;flex-shrink:0}
 .ask-lbl{font-family:var(--mono);font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
 .ask-val{font-family:var(--mono);font-size:22px;font-weight:500}
 .ask-sub{font-family:var(--mono);font-size:10px;color:var(--t3);margin-top:4px}
@@ -387,6 +387,39 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .ld-desc{font-family:var(--mono);font-size:10px;color:var(--t3);line-height:1.5}
 .ld-price{font-family:var(--mono);font-size:16px;font-weight:700;text-align:right}
 .ld-pnl{font-family:var(--mono);font-size:11px;font-weight:600;text-align:right}
+
+/* TICKER MANAGER */
+.ticker-manager-wrap{border-bottom:1px solid var(--line)}
+.ticker-mgr-toggle{
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;padding:8px 16px;background:#0A0A0A;border:none;text-align:left;cursor:pointer;
+}
+.ticker-mgr-body{display:none;background:#0C0C0C;border-bottom:1px solid var(--line);padding:10px 16px 12px}
+.ticker-mgr-body.open{display:block}
+.tmgr-section{margin-bottom:12px}
+.tmgr-lbl{font-family:var(--mono);font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px;font-weight:700}
+.tmgr-groups{display:flex;flex-wrap:wrap;gap:5px}
+.tmgr-group-hdr{font-family:var(--mono);font-size:8px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;width:100%;margin-top:6px;margin-bottom:2px}
+.tmgr-chip{font-family:var(--mono);font-size:10px;font-weight:600;padding:5px 10px;border-radius:5px;border:1px solid var(--line2);background:#1A1A1A;color:var(--t2);cursor:pointer}
+.tmgr-chip.in-dash{background:var(--blbg);color:var(--bl);border-color:var(--blb)}
+.tmgr-chip.in-scan{background:var(--pubg);color:var(--pu);border-color:var(--pub)}
+.tmgr-chip.in-both{background:var(--gbg);color:var(--g);border-color:var(--gb)}
+.tmgr-active{display:flex;flex-wrap:wrap;gap:5px;min-height:28px}
+.active-chip{font-family:var(--mono);font-size:10px;font-weight:600;padding:5px 10px;border-radius:5px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.active-chip-dash{background:var(--blbg);color:var(--bl);border:1px solid var(--blb)}
+.active-chip-scan{background:var(--pubg);color:var(--pu);border:1px solid var(--pub)}
+.active-chip-x{color:inherit;opacity:.6;font-size:11px}
+.tmgr-inp{flex:1;padding:8px 10px;background:#1A1A1A !important;border:1px solid var(--line2) !important;border-radius:6px;color:#fff !important;font-family:var(--mono);font-size:14px}
+.tmgr-add-btn{padding:8px 14px;background:var(--bl);color:#000;border:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;white-space:nowrap}
+.tmgr-add-scan-btn{padding:8px 14px;background:var(--pu);color:#000;border:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;white-space:nowrap}
+.tmgr-rst-btn{padding:8px 12px;background:transparent;color:var(--t3);border:1px solid var(--line2);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12px;white-space:nowrap}
+
+/* SCANLIST PICKER */
+.sc-wrap{padding:0 16px 20px}
+.scanlist-wrap{background:#111;border:1px solid var(--pub);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.scanlist-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 14px;background:transparent;border:none;text-align:left;cursor:pointer}
+.scanlist-body{display:none;padding:10px 14px 12px;border-top:1px solid var(--line)}
+.scanlist-body.open{display:block}
 
 .sc-box{background:#111;border:1px solid var(--pub);border-radius:12px;padding:14px}
 .sc-title{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--pu);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
@@ -583,6 +616,39 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
   <!-- PLAYS PAGE -->
   <div class="page active" id="page-plays">
     <div class="tape"><div class="tape-inner" id="tape0"></div></div>
+
+    <!-- TICKER MANAGER -->
+    <div class="ticker-manager-wrap">
+      <button class="ticker-mgr-toggle" id="tickerToggle" onclick="toggleTickerMgr()">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--bl);text-transform:uppercase;letter-spacing:.08em">📋 Dashboard Tickers</span>
+          <span id="tickerCount" style="font-family:var(--mono);font-size:9px;color:var(--t3)"></span>
+        </div>
+        <span id="tickerArr" style="font-family:var(--mono);font-size:12px;color:var(--t3);transition:transform .2s">▼</span>
+      </button>
+      <div class="ticker-mgr-body" id="tickerMgrBody">
+        <!-- Quick add popular tickers -->
+        <div class="tmgr-section">
+          <div class="tmgr-lbl">Quick Add</div>
+          <div class="tmgr-groups" id="tmgrQuick"></div>
+        </div>
+        <!-- Active tickers (click to remove) -->
+        <div class="tmgr-section">
+          <div class="tmgr-lbl">Active Tickers — tap to remove</div>
+          <div class="tmgr-active" id="tmgrActive"></div>
+        </div>
+        <!-- Custom add -->
+        <div class="tmgr-section">
+          <div class="tmgr-lbl">Add custom ticker</div>
+          <div style="display:flex;gap:8px">
+            <input class="tmgr-inp" id="tmgrCustom" placeholder="e.g. NFLX" maxlength="6"/>
+            <button class="tmgr-add-btn" onclick="addCustomTicker()">Add</button>
+            <button class="tmgr-rst-btn" onclick="resetTickers()">Reset All</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="mkt-bar" id="mktBar"></div>
     <div class="mkt-sub"><span id="mktLbl">Connecting...</span><span id="mktTime"></span></div>
 
@@ -669,11 +735,44 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
     <div class="tape"><div class="tape-inner" id="tape3"></div></div>
     <div class="sec"><div class="sec-t">LIVE SCANNER</div><div class="sec-s" id="scStatus">WebSocket required</div></div>
     <div class="sc-wrap">
+
+      <!-- SCAN LIST PICKER -->
+      <div class="scanlist-wrap">
+        <button class="scanlist-toggle" id="scanlistToggle" onclick="toggleScanlist()">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--pu);text-transform:uppercase;letter-spacing:.08em">⚡ Scan List</span>
+            <span id="scanlistCount" style="font-family:var(--mono);font-size:9px;color:var(--t3)"></span>
+          </div>
+          <span id="scanlistArr" style="font-family:var(--mono);font-size:12px;color:var(--t3);transition:transform .2s">▼</span>
+        </button>
+        <div class="scanlist-body" id="scanlistBody">
+          <div class="tmgr-section">
+            <div class="tmgr-lbl">Quick Add to Scan List</div>
+            <div class="tmgr-groups" id="slQuick"></div>
+          </div>
+          <div class="tmgr-section">
+            <div class="tmgr-lbl">Currently scanning — tap to remove</div>
+            <div class="tmgr-active" id="slActive"></div>
+          </div>
+          <div class="tmgr-section">
+            <div class="tmgr-lbl">Add custom ticker to scan</div>
+            <div style="display:flex;gap:8px">
+              <input class="tmgr-inp" id="slCustom" placeholder="e.g. MSTR" maxlength="6"/>
+              <button class="tmgr-add-btn" onclick="addScanTicker()">Add</button>
+              <button class="tmgr-rst-btn" onclick="resetScanList()">Reset</button>
+            </div>
+          </div>
+          <div style="padding:6px 12px 10px;font-family:var(--mono);font-size:9px;color:var(--t3)">
+            Changes take effect on next scan · Scanner list is separate from dashboard tape
+          </div>
+        </div>
+      </div>
+
       <div class="sc-box">
         <div class="sc-title">⚡ Live TA Scanner</div>
         <div class="sc-sub">
           Uses real-time WebSocket prices from Finnhub — no failed REST calls.<br>
-          Detects ORB, EMA, RSI, VWAP, S.T.R.A.T setups across your watchlist.<br>
+          Detects ORB, EMA, RSI, VWAP, S.T.R.A.T setups across your scan list.<br>
           Tradier pulls real option chains for confirmed setups.<br>
           Best CALL → TOTD · Best setup → SOTW. Updates all day.
         </div>
@@ -824,6 +923,9 @@ const BASE = {SPY:562,QQQ:480,AAPL:213,MSFT:419,GOOGL:173,AMZN:199,NVDA:875,META
 let fhKey   = localStorage.getItem(VER+'_fh') || '';
 let trToken = localStorage.getItem(VER+'_tr') || '';
 let trBase  = localStorage.getItem(VER+'_trb') || 'https://api.tradier.com';
+// Separate lists: dashboard tape vs scanner
+let dashTickers = JSON.parse(localStorage.getItem(VER+'_dash') || 'null') || [...WATCH];
+let scanTickers = JSON.parse(localStorage.getItem(VER+'_scan') || 'null') || [...WATCH];
 let prices  = {};   // {SYM: {price, open, high, low, pct, vol}}
 let candles = {};   // {SYM: [{o,h,l,c,v,t}, ...]}  last 30 5-min candles
 let curCandle = {}; // {SYM: {o,h,l,c,v,t}}  in-progress candle
@@ -875,6 +977,9 @@ function boot(){
   initClock();
   initNews();
   renderJournal();
+  // Init ticker count labels
+  const tc=document.getElementById('tickerCount'); if(tc) tc.textContent=dashTickers.length+' active';
+  const sc=document.getElementById('scanlistCount'); if(sc) sc.textContent=scanTickers.length+' tickers';
   seedAllPrices();
   buildMktBar();
   buildAllTapes();
@@ -887,7 +992,7 @@ function boot(){
     setWsDot('off','offline');
     // Demo mode price simulation
     setInterval(()=>{
-      WATCH.forEach(s=>{
+      [...new Set([...dashTickers,...scanTickers])].forEach(s=>{
         const px=prices[s];if(!px) return;
         const chg=px.price*(Math.random()-0.488)*0.003;
         px.price=Math.max(0.01,px.price+chg);
@@ -907,7 +1012,7 @@ function boot(){
 
 // ── SEED PRICES (demo/closed market) ─────────────────────
 function seedAllPrices(){
-  WATCH.forEach(s=>{
+  [...new Set([...WATCH,...dashTickers,...scanTickers])].forEach(s=>{
     const b = BASE[s] || 100;
     if(!prices[s]){
       prices[s] = {price:b, open:b, high:b*1.01, low:b*0.99, pct:0, vol:0};
@@ -935,23 +1040,26 @@ function connectWS(){
   setWsDot('conn','Connecting...');
   ws = new WebSocket('wss://ws.finnhub.io?token='+fhKey);
 
+  let keyBad = false; // flag so onclose doesn't retry on bad key
+
   ws.onopen = ()=>{
     wsAttempts = 0;
+    keyBad = false;
     clearTimeout(wsTimer);
     setWsDot('live','Live');
-    document.getElementById('sbBtn').style.display = 'block';
-    document.getElementById('scRunBtn').disabled = false;
-    document.getElementById('scStatus').textContent = 'WebSocket live · '+WATCH.length+' tickers';
-    document.getElementById('mktLbl').innerHTML = '<span style="color:var(--g)">● WebSocket live</span> · collecting ticks...';
+    const sbBtn=document.getElementById('sbBtn'); if(sbBtn) sbBtn.style.display='block';
+    const scBtn=document.getElementById('scRunBtn'); if(scBtn) scBtn.disabled=false;
+    const scSt=document.getElementById('scStatus'); if(scSt) scSt.textContent='WebSocket live · '+scanTickers.length+' in scan list';
+    document.getElementById('mktLbl').innerHTML='<span style="color:var(--g)">● WebSocket live</span> · collecting ticks...';
     // Subscribe all tickers
-    WATCH.forEach(s=> ws.send(JSON.stringify({type:'subscribe',symbol:s})));
+    [...new Set([...dashTickers,...scanTickers])].forEach(s=> ws.send(JSON.stringify({type:'subscribe',symbol:s})));
     // Wait 15s for ticks then auto-scan
     setTimeout(()=>{
-      if(ticks > 5){
-        setSbState('idle','Market live — '+ticks+' ticks received. Tap scan or wait for auto-scan at 6:30 AM PST.');
+      if(ticks>5){
+        setSbState('idle','WebSocket live — '+ticks+' ticks. '+(isMarketHours()?'Market open — scanning...':'Market closed — tap scan to analyze.'));
         if(isMarketHours()) runScan();
       } else {
-        setSbState('idle','WebSocket connected — no ticks yet. Market may be pre-open or closed. Tap scan to analyze.');
+        setSbState('idle','WebSocket connected · market closed (Sun) · no ticks · tap scan to analyze with estimated data');
         buildMktBar(); buildAllTapes();
       }
     }, 15000);
@@ -960,25 +1068,28 @@ function connectWS(){
   ws.onmessage = (e)=>{
     try{
       const d = JSON.parse(e.data);
-      if(d.type === 'error'){
-        setWsDot('err','Key error — check Setup');
-        setSbState('idle','Finnhub key error. Go to Setup and re-enter your key.');
+      // Finnhub sends {type:'error', msg:'...'} for bad token
+      if(d.type==='error'){
+        keyBad = true;
+        setWsDot('err','Key rejected');
+        setSbState('idle','❌ Finnhub rejected your key. Go to Setup → paste your key again → Connect.');
+        document.getElementById('mktLbl').innerHTML='<span style="color:var(--r)">● Key rejected</span> · Go to Setup and re-enter your Finnhub key';
+        try{ws.close();}catch(e2){}
         return;
       }
-      if(d.type==='error'){setWsDot('err','Key error — check Setup');setSbState('idle','Finnhub rejected key. Re-enter in Setup.');return;}
       if(d.type !== 'trade' || !d.data) return;
       d.data.forEach(t=>{
         const s=t.s, p=t.p, v=t.v||0;
         if(!s||!p) return;
         ticks++;
         if(!prices[s]){prices[s]={price:p,open:p,high:p,low:p,pct:0,vol:0};seedCandles(s,p);}
-        const px = prices[s];
+        const px=prices[s];
         if(!px.open||px.open===0) px.open=p;
         px.price=p;
         px.pct=(p-px.open)/px.open*100;
         px.high=Math.max(px.high||p,p);
-        px.low =Math.min(px.low||p,p);
-        px.vol =(px.vol||0)+v;
+        px.low=Math.min(px.low||p,p);
+        px.vol=(px.vol||0)+v;
         ingestTick(s,p,v);
       });
       if(ticks%20===0){buildMktBar();buildAllTapes();}
@@ -987,17 +1098,23 @@ function connectWS(){
     }catch(err){}
   };
 
-  ws.onerror = ()=>{ setWsDot('err','Error'); };
+  ws.onerror = ()=>{ setWsDot('err','Connection error'); };
 
   ws.onclose = ()=>{
+    // Don't retry if key was explicitly rejected
+    if(keyBad){
+      setWsDot('err','Key rejected — re-enter in Setup');
+      return;
+    }
     wsAttempts++;
     if(wsAttempts>=8){
-      setWsDot('err','Failed — re-enter key in Setup');
-      setSbState('idle','WebSocket failed. Go to Setup → re-enter Finnhub key → Connect.');
+      setWsDot('err','Failed after 8 attempts');
+      setSbState('idle','WebSocket failed. Go to Setup → paste Finnhub key → Connect.');
+      document.getElementById('mktLbl').innerHTML='<span style="color:var(--r)">● Disconnected</span> · Go to Setup → Connect';
       return;
     }
     const delay = Math.min(30000, 5000*wsAttempts);
-    setWsDot('conn','Reconnecting...');
+    setWsDot('conn','Reconnecting in '+(delay/1000)+'s...');
     wsTimer = setTimeout(connectWS, delay);
   };
 }
@@ -1067,10 +1184,12 @@ function analyze(sym){
   const curVol = vols[vols.length-1]||0;
   const volR   = curVol/avgVol;
 
-  // ORB = first 3 candles
-  const orbC = cands.slice(0,3);
-  const orbH = orbC.length?Math.max(...orbC.map(c=>c.h)):null;
-  const orbL = orbC.length?Math.min(...orbC.map(c=>c.l)):null;
+  // ORB = first 3 candles — ONLY valid if market has been open and we have real ticks
+  // seeded candles are random and should NOT generate ORB signals
+  const hasRealData = ticks > 20; // only trust ORB when we have real WebSocket ticks
+  const orbC = hasRealData ? cands.slice(0,3) : [];
+  const orbH = orbC.length ? Math.max(...orbC.map(c=>c.h)) : null;
+  const orbL = orbC.length ? Math.min(...orbC.map(c=>c.l)) : null;
 
   // S.T.R.A.T
   const prev=cands[cands.length-2], curr=cands[cands.length-1]||{o:cur,h:cur,l:cur,c:cur};
@@ -1103,10 +1222,7 @@ function analyze(sym){
   if(orbH&&orbL){
     if(cur>orbH){cSigs.push('ORB breakout ✓');cScore+=20;}
     else if(cur<orbL){pSigs.push('ORB breakdown ✓');pScore+=20;}
-    else{
-      if(cur>(orbH+orbL)/2){cSigs.push('ORB upper half');cScore+=5;}
-      else{pSigs.push('ORB lower half');pScore+=5;}
-    }
+    // Note: price inside ORB range is neutral — not a signal either way
   }
   if(strat==='2u'){cSigs.push('S.T.R.A.T 2U');cScore+=12;}
   else if(strat==='2d'){pSigs.push('S.T.R.A.T 2D');pScore+=12;}
@@ -1120,8 +1236,39 @@ function analyze(sym){
   const cAsk    = Math.max(0.20,(Math.abs(cur-cStrike)*0.07+0.55)).toFixed(2);
   const pAsk    = Math.max(0.20,(Math.abs(cur-pStrike)*0.07+0.55)).toFixed(2);
 
-  const cNext = orbH&&cur>orbH?'ORB broken — enter CALL now. GTC stop below $'+orbH.toFixed(2)+'.':orbH?'Watch for ORB break above $'+orbH.toFixed(2)+'. Enter on 5m close.':ema9?'Watch 9 EMA at $'+ema9.toFixed(2)+' for entry.':'Monitor for confirmation.';
-  const pNext = orbL&&cur<orbL?'ORB broken — enter PUT now. GTC stop above $'+orbL.toFixed(2)+'.':orbL?'Watch ORB breakdown below $'+orbL.toFixed(2)+'. Enter on 5m close.':ema9?'Watch 9 EMA at $'+ema9.toFixed(2)+' for rejection.':'Monitor for confirmation.';
+  // Next step — specific to actual confirmed strategy, honest about market status
+  const mktOpen = isMarketHours();
+  const mktNote = mktOpen ? '' : ' (market closed — verify at open)';
+
+  let cNext, pNext;
+  if(!mktOpen && !hasRealData){
+    cNext = 'Market closed — these levels are estimates only. Verify at 6:30 AM PST open before entering.';
+    pNext = 'Market closed — these levels are estimates only. Verify at 6:30 AM PST open before entering.';
+  } else if(orbH && cur > orbH){
+    cNext = 'ORB confirmed broken above $'+orbH.toFixed(2)+'. Enter CALL now. GTC stop below $'+orbL?.toFixed(2)+'.';
+    pNext = 'Stock above ORB — PUT not ideal here. Wait for breakdown below $'+orbL?.toFixed(2)+'.';
+  } else if(orbL && cur < orbL){
+    pNext = 'ORB confirmed broken below $'+orbL.toFixed(2)+'. Enter PUT now. GTC stop above $'+orbH?.toFixed(2)+'.';
+    cNext = 'Stock below ORB — CALL not ideal here. Wait for breakout above $'+orbH?.toFixed(2)+'.';
+  } else if(strat === '2u'){
+    cNext = 'S.T.R.A.T 2U — higher high forming. Enter on next pullback to 9 EMA ($'+ema9?.toFixed(2)+'). Stop: prior candle low.'+mktNote;
+    pNext = 'S.T.R.A.T 2U bullish — PUT against trend. Only enter on clear 2D reversal.'+mktNote;
+  } else if(strat === '2d'){
+    pNext = 'S.T.R.A.T 2D — lower low forming. Enter PUT on bounce to 9 EMA ($'+ema9?.toFixed(2)+'). Stop: prior candle high.'+mktNote;
+    cNext = 'S.T.R.A.T 2D bearish — CALL against trend. Only enter on clear 2U reversal.'+mktNote;
+  } else if(orbH && !hasRealData){
+    cNext = 'Market closed. Watch for ORB breakout above ~$'+orbH.toFixed(2)+' at open — levels update with real data at 6:30 AM PST.';
+    pNext = 'Market closed. Watch for ORB breakdown below ~$'+orbL?.toFixed(2)+' at open — levels update with real data at 6:30 AM PST.';
+  } else if(orbH){
+    cNext = 'ORB building. Watch for 5m close above $'+orbH.toFixed(2)+' with volume — that triggers CALL entry.'+mktNote;
+    pNext = 'ORB building. Watch for 5m close below $'+orbL?.toFixed(2)+' — that triggers PUT entry.'+mktNote;
+  } else if(vwap && cur > vwap){
+    cNext = 'Price above VWAP. Enter CALL on VWAP retest hold or 9 EMA ($'+ema9?.toFixed(2)+') bounce.'+mktNote;
+    pNext = 'Price above VWAP — PUT not confirmed. Wait for VWAP rejection first.'+mktNote;
+  } else {
+    cNext = 'Monitor — wait for EMA cross or VWAP reclaim to confirm direction before entering.'+mktNote;
+    pNext = 'Monitor — wait for EMA cross or VWAP rejection to confirm direction before entering.'+mktNote;
+  }
 
   return{sym,callOk:cScore>=35,putOk:pScore>=35,callScore:cScore,putScore:pScore,callSigs:cSigs,putSigs:pSigs,callStrat:cStrat,putStrat:pStrat,orbH,orbL,vwap,ema9,rsi,volR,callStrike:cStrike,putStrike:pStrike,callAsk:parseFloat(cAsk),putAsk:parseFloat(pAsk),callNext:cNext,putNext:pNext};
 }
@@ -1195,17 +1342,17 @@ async function runScan(){
   document.getElementById('scRes').style.display='none';
   document.getElementById('scLog').innerHTML='';
   document.getElementById('scFill').style.width='0';
-  setSbState('run','Scanning '+WATCH.length+' tickers...');
+  setSbState('run','Scanning '+scanTickers.length+' tickers...');
 
   const budget=500;
   const calls=[], puts=[];
 
   // PHASE 1: TA on all tickers (uses cached WebSocket + seeded data)
-  addLog('scan','Phase 1 — TA scan ('+WATCH.length+' tickers, no API calls)...');
+  addLog('scan','Phase 1 — TA scan ('+scanTickers.length+' tickers, no API calls)...');
   const confirmed=[];
-  for(let i=0;i<WATCH.length;i++){
-    const sym=WATCH[i];
-    document.getElementById('scFill').style.width=Math.round(i/WATCH.length*50)+'%';
+  for(let i=0;i<scanTickers.length;i++){
+    const sym=scanTickers[i];
+    document.getElementById('scFill').style.width=Math.round(i/scanTickers.length*50)+'%';
     addLog('scan',sym+'...');
     await sleep(30);
     const ta=analyze(sym);
@@ -1346,7 +1493,11 @@ function checkSchedule(){
     }
   }
 
-  if(!ws||ws.readyState!==WebSocket.OPEN) return;
+  // Market closed warning
+  if(!isMarketHours()){
+    setSbState('idle','Market closed · Mon–Fri 6:30 AM–1 PM PST · Showing estimated demo data — real ORB + prices load at open');
+    document.getElementById('mktLbl').innerHTML='<span style="color:var(--a)">● Market closed</span> · Demo prices · Real data at 6:30 AM PST';
+  }
   if(!isMarketHours()||ticks<10) return;
 
   // Scheduled scans
@@ -1439,7 +1590,7 @@ function buildCard(r, type){
   const sigs=r.sigs||[];
   const prefix='c'+r.sym+r.dir+(type);
   const posted=r.postedAt?new Date(r.postedAt).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',hour12:true})+' PST':'—';
-  const topPad=(isTOTD||isSOTW)?'38px':'13px';
+  const topPad=(isTOTD||isSOTW)?'34px':'13px';
   const cardCls=isTOTD?'card-totd':isSOTW?'card-sotw':isCall?'card-call':'card-put';
 
   const badge=isTOTD?`<div class="badge badge-a">🏆 Trade of the Day</div>`:isSOTW?`<div class="badge badge-p">📈 Swing of the Week</div>`:isPin?`<div class="badge badge-g">📌 Pinned</div>`:'';
@@ -1627,6 +1778,178 @@ function buildDD(r,rank,type){
       <button class="add-btn" style="background:${isC?'var(--g)':'var(--r)'};color:${isC?'#000':'#fff'}" onclick="logToJournal('${r.sym}','${r.dir}','${r.strike}','${r.expiry||''}','${r.strat}',${ask},${qty})">✓ Add to callouts + journal</button>
     </div>
   </div>`;
+}
+
+// ── TICKER MANAGER ────────────────────────────────────────
+// Grouped quick-add tickers organized by category
+const TICKER_GROUPS = [
+  {label:'Index ETFs',   tickers:['SPY','QQQ','IWM','DIA','VXX']},
+  {label:'Mega Cap',     tickers:['AAPL','MSFT','GOOGL','AMZN','META','NVDA','TSLA']},
+  {label:'Semis',        tickers:['AVGO','AMD','ARM','QCOM','INTC','MU','SMCI']},
+  {label:'Fintech',      tickers:['JPM','BAC','GS','SOFI','COIN','HOOD','SQ','PYPL']},
+  {label:'Energy',       tickers:['XOM','CVX','COP','OXY','SLB']},
+  {label:'Crypto-adj',   tickers:['MSTR','MARA','RIOT','CLSK','HUT']},
+  {label:'Tech Growth',  tickers:['PLTR','CRWD','PANW','NET','SNOW','DDOG','ZS','OKTA']},
+  {label:'Consumer',     tickers:['SHOP','UBER','ABNB','RDDT','SNAP','PINS','LYFT']},
+  {label:'Biotech',      tickers:['MRNA','NVAX','SIGA','BNTX','GILD']},
+  {label:'Other',        tickers:['NFLX','DIS','BABA','NIO','RIVN','LCID','F','GM']},
+];
+
+let tickerMgrOpen = false;
+let scanlistOpen  = false;
+
+function saveDash(){ localStorage.setItem(VER+'_dash', JSON.stringify(dashTickers)); }
+function saveScan(){ localStorage.setItem(VER+'_scan', JSON.stringify(scanTickers)); }
+
+function toggleTickerMgr(){
+  tickerMgrOpen = !tickerMgrOpen;
+  document.getElementById('tickerMgrBody').classList.toggle('open', tickerMgrOpen);
+  document.getElementById('tickerArr').style.transform = tickerMgrOpen ? 'rotate(180deg)' : '';
+  if(tickerMgrOpen) renderTickerMgr();
+}
+
+function toggleScanlist(){
+  scanlistOpen = !scanlistOpen;
+  document.getElementById('scanlistBody').classList.toggle('open', scanlistOpen);
+  document.getElementById('scanlistArr').style.transform = scanlistOpen ? 'rotate(180deg)' : '';
+  if(scanlistOpen) renderScanlist();
+}
+
+function renderTickerMgr(){
+  // Update count label
+  const ct = document.getElementById('tickerCount');
+  if(ct) ct.textContent = dashTickers.length + ' active';
+
+  // Quick add chips — grouped
+  const qEl = document.getElementById('tmgrQuick');
+  if(qEl){
+    qEl.innerHTML = TICKER_GROUPS.map(g=>`
+      <div class="tmgr-group-hdr">${g.label}</div>
+      ${g.tickers.map(t=>{
+        const inDash = dashTickers.includes(t);
+        return `<button class="tmgr-chip ${inDash?'in-dash':''}" onclick="toggleDashTicker('${t}')">${t}${inDash?' ✓':' +'}</button>`;
+      }).join('')}
+    `).join('');
+  }
+
+  // Active chips — click to remove
+  const aEl = document.getElementById('tmgrActive');
+  if(aEl){
+    aEl.innerHTML = dashTickers.map(t=>
+      `<button class="active-chip active-chip-dash" onclick="removeDashTicker('${t}')">${t} <span class="active-chip-x">✕</span></button>`
+    ).join('');
+  }
+}
+
+function renderScanlist(){
+  const ct = document.getElementById('scanlistCount');
+  if(ct) ct.textContent = scanTickers.length + ' tickers';
+
+  const qEl = document.getElementById('slQuick');
+  if(qEl){
+    qEl.innerHTML = TICKER_GROUPS.map(g=>`
+      <div class="tmgr-group-hdr">${g.label}</div>
+      ${g.tickers.map(t=>{
+        const inScan = scanTickers.includes(t);
+        return `<button class="tmgr-chip ${inScan?'in-scan':''}" onclick="toggleScanTicker('${t}')">${t}${inScan?' ✓':' +'}</button>`;
+      }).join('')}
+    `).join('');
+  }
+
+  const aEl = document.getElementById('slActive');
+  if(aEl){
+    aEl.innerHTML = scanTickers.map(t=>
+      `<button class="active-chip active-chip-scan" onclick="removeScanTicker('${t}')">${t} <span class="active-chip-x">✕</span></button>`
+    ).join('');
+  }
+}
+
+function toggleDashTicker(sym){
+  if(dashTickers.includes(sym)){
+    dashTickers = dashTickers.filter(t=>t!==sym);
+    toast(sym+' removed from dashboard');
+  } else {
+    dashTickers.push(sym);
+    // Subscribe in WebSocket if live
+    if(ws && ws.readyState===WebSocket.OPEN) ws.send(JSON.stringify({type:'subscribe',symbol:sym}));
+    // Seed price if not already there
+    if(!prices[sym]){ const b=BASE[sym]||100; prices[sym]={price:b,open:b,high:b*1.01,low:b*0.99,pct:0,vol:0}; seedCandles(sym,b); }
+    toast(sym+' added to dashboard');
+  }
+  saveDash();
+  buildMktBar(); buildAllTapes();
+  renderTickerMgr();
+}
+
+function removeDashTicker(sym){
+  dashTickers = dashTickers.filter(t=>t!==sym);
+  saveDash(); buildMktBar(); buildAllTapes(); renderTickerMgr();
+  toast(sym+' removed');
+}
+
+function toggleScanTicker(sym){
+  if(scanTickers.includes(sym)){
+    scanTickers = scanTickers.filter(t=>t!==sym);
+    toast(sym+' removed from scan list');
+  } else {
+    scanTickers.push(sym);
+    if(ws && ws.readyState===WebSocket.OPEN) ws.send(JSON.stringify({type:'subscribe',symbol:sym}));
+    if(!prices[sym]){ const b=BASE[sym]||100; prices[sym]={price:b,open:b,high:b*1.01,low:b*0.99,pct:0,vol:0}; seedCandles(sym,b); }
+    toast(sym+' added to scan list');
+  }
+  saveScan(); renderScanlist();
+  const ct=document.getElementById('scanlistCount'); if(ct) ct.textContent=scanTickers.length+' tickers';
+}
+
+function removeScanTicker(sym){
+  scanTickers = scanTickers.filter(t=>t!==sym);
+  saveScan(); renderScanlist();
+  toast(sym+' removed from scan list');
+}
+
+function addCustomTicker(){
+  const inp = document.getElementById('tmgrCustom');
+  const sym = (inp.value||'').toUpperCase().trim().replace(/[^A-Z]/g,'');
+  if(!sym||sym.length>6){toast('Enter a valid ticker symbol');return;}
+  if(!dashTickers.includes(sym)){
+    dashTickers.push(sym);
+    if(ws && ws.readyState===WebSocket.OPEN) ws.send(JSON.stringify({type:'subscribe',symbol:sym}));
+    if(!prices[sym]){ const b=BASE[sym]||100; prices[sym]={price:b,open:b,high:b*1.01,low:b*0.99,pct:0,vol:0}; seedCandles(sym,b); }
+    saveDash(); buildMktBar(); buildAllTapes();
+    toast(sym+' added to dashboard');
+  } else {
+    toast(sym+' already on dashboard');
+  }
+  inp.value='';
+  renderTickerMgr();
+}
+
+function addScanTicker(){
+  const inp = document.getElementById('slCustom');
+  const sym = (inp.value||'').toUpperCase().trim().replace(/[^A-Z]/g,'');
+  if(!sym||sym.length>6){toast('Enter a valid ticker symbol');return;}
+  if(!scanTickers.includes(sym)){
+    scanTickers.push(sym);
+    if(ws && ws.readyState===WebSocket.OPEN) ws.send(JSON.stringify({type:'subscribe',symbol:sym}));
+    if(!prices[sym]){ const b=BASE[sym]||100; prices[sym]={price:b,open:b,high:b*1.01,low:b*0.99,pct:0,vol:0}; seedCandles(sym,b); }
+    saveScan(); renderScanlist();
+    toast(sym+' added to scan list');
+  } else {
+    toast(sym+' already in scan list');
+  }
+  inp.value='';
+}
+
+function resetTickers(){
+  dashTickers = [...WATCH];
+  saveDash(); buildMktBar(); buildAllTapes(); renderTickerMgr();
+  toast('Dashboard reset to defaults');
+}
+
+function resetScanList(){
+  scanTickers = [...WATCH];
+  saveScan(); renderScanlist();
+  toast('Scan list reset to defaults');
 }
 
 // ── MANUAL PIN ────────────────────────────────────────────
@@ -1990,14 +2313,14 @@ function setSetupStatus(id,msg,type){
 // ── UI HELPERS ────────────────────────────────────────────
 function buildMktBar(){
   const bar=document.getElementById('mktBar');if(!bar) return;
-  bar.innerHTML=WATCH.slice(0,12).map(s=>{
+  bar.innerHTML=dashTickers.slice(0,12).map(s=>{
     const d=prices[s];if(!d?.price) return '';
     return `<div class="mkt-card"><div class="mc-sym">${s}</div><div class="mc-price ${d.pct>0?'up':d.pct<0?'dn':'fl'}">$${d.price.toFixed(2)}</div><div class="mc-chg ${d.pct>0?'up':d.pct<0?'dn':'fl'}">${(d.pct>=0?'+':'')+d.pct.toFixed(2)}%</div></div>`;
   }).join('');
 }
 
 function buildTapeHTML(){
-  const items=WATCH.map(s=>{
+  const items=dashTickers.map(s=>{
     const d=prices[s];
     if(!d?.price) return `<div class="tape-item"><span class="tsym">${s}</span><span class="tfl">—</span></div>`;
     return `<div class="tape-item"><span class="tsym">${s}</span><span class="tprice">$${d.price.toFixed(2)}</span><span class="${d.pct>0?'tup':d.pct<0?'tdn':'tfl'}">${(d.pct>=0?'+':'')+d.pct.toFixed(2)}%</span></div>`;
