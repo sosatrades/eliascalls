@@ -1641,6 +1641,7 @@ function buildCard(r, type){
       <div class="nxt"><span class="nxt-icon">⚡</span><div class="nxt-txt"><strong>${r.nextStep||'Monitor for confirmation.'}</strong></div></div>
       ${sigs.length?`<div class="ta-sigs">${sigs.map(s=>`<span class="ta-sig ta-ok">${s}</span>`).join('')}</div>`:''}
       ${sigs.length>=3?`<div class="ta-confirmed">✓ CONFIRMED — ${r.strat||'—'}</div>`:`<div class="ta-monitor">⏳ ${r.strat||'Building'} — ${sigs.length}/3+ signals. Monitoring...</div>`}
+      ${sigs.length ? buildScoreBreakdown(sigs, r.score||0, isCall) : ''}
       ${orbSection}
 
       <!-- LIVE OPTION PRICE TRACKER -->
@@ -1743,6 +1744,7 @@ function buildDD(r,rank,type){
     <div class="sc-dd-body">
       <div class="ta-sigs">${(r.sigs||[]).map(s=>`<span class="ta-sig ta-ok">${s}</span>`).join('')}</div>
       <div class="ta-confirmed">✓ ${r.strat} · ${r.nextStep}</div>
+      ${buildScoreBreakdown(r.sigs||[], r.score||0, isC)}
       ${r.real?`<div class="note n-info">✓ Tradier: $${r.bid?.toFixed(2)||'—'} bid / $${ask.toFixed(2)} ask · Delta ${r.delta||'—'} · IV ${r.iv||'—'} · Vol ${(r.volume||0).toLocaleString()}</div>`:''}
       <div class="tpc">
         <div class="tpc-title">🔢 Enter fill → TPs calculate</div>
@@ -1769,7 +1771,58 @@ function buildDD(r,rank,type){
   </div>`;
 }
 
-// ── TICKER MANAGER ────────────────────────────────────────
+// ── SCORE BREAKDOWN ──────────────────────────────────────
+// Point values matching the analyze() function exactly
+const SIG_PTS = {
+  '9 EMA > 21 EMA':15, '9 EMA < 21 EMA':15,
+  'Price > 9 EMA':10,  'Price < 9 EMA':10,
+  'Price > VWAP':12,   'Price < VWAP':12,
+  'ORB breakout ✓':20, 'ORB breakdown ✓':20,
+  'S.T.R.A.T 2U':12,  'S.T.R.A.T 2D':12,
+  'Outside bar':6,
+};
+// RSI and volume are dynamic — parse from label
+function getSigPts(label){
+  if(SIG_PTS[label]) return SIG_PTS[label];
+  if(label.startsWith('Vol')){
+    const x=parseFloat(label); return x>=1.5?8:4;
+  }
+  if(label.includes('bullish')||label.includes('bearish')) return 10;
+  if(label.includes('overbought')||label.includes('oversold')) return 5;
+  return 0;
+}
+
+function buildScoreBreakdown(sigs, score, isCall){
+  if(!sigs||!sigs.length) return '';
+  const total = 75; // max possible
+  const pct   = Math.min(100, Math.round(score/total*100));
+  const color = score>=55?'var(--g)':score>=40?'var(--a)':'var(--bl)';
+  const rows  = sigs.map(sig=>{
+    const pts = getSigPts(sig);
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)">
+      <span style="font-family:var(--mono);font-size:10px;color:var(--t2)">${sig}</span>
+      <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:${pts>=15?'var(--g)':pts>=10?'var(--a)':'var(--bl)'};flex-shrink:0;margin-left:8px">+${pts}</span>
+    </div>`;
+  }).join('');
+
+  return `<div style="background:#0C0C0C;border:1px solid var(--line2);border-radius:10px;padding:11px 12px;margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-family:var(--mono);font-size:9px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.1em">📊 Score Breakdown</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="background:#1A1A1A;border-radius:20px;height:6px;width:80px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${color};border-radius:20px;transition:width .5s"></div>
+        </div>
+        <span style="font-family:var(--mono);font-size:16px;font-weight:700;color:${color}">${score}</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--t3)">/75</span>
+      </div>
+    </div>
+    <div style="margin-bottom:6px">${rows}</div>
+    <div style="display:flex;justify-content:space-between;padding-top:5px;border-top:1px solid var(--line)">
+      <span style="font-family:var(--mono);font-size:9px;color:var(--t3)">Min to confirm: 35 pts</span>
+      <span style="font-family:var(--mono);font-size:9px;color:${color};font-weight:700">${score>=55?'★ Strong':score>=45?'✓ Confirmed':'✓ Confirmed (light)'}</span>
+    </div>
+  </div>`;
+}
 // Grouped quick-add tickers organized by category
 const TICKER_GROUPS = [
   {label:'Index ETFs',   tickers:['SPY','QQQ','IWM','DIA','VXX']},
