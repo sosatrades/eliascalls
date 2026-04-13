@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Pocket Edge">
-<title>Pocket Edge</title>
+<title>Pocket Edge v5</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700&display=swap');
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -892,8 +892,8 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 // Finnhub WebSocket → Live TA → Tradier option chains
 // --------------------------------------------------------
 
-const PW  = '2026';
-const VER = 'pe4';
+const PW='2026';
+const V='pe5';;
 
 // -- NEWS DATA (removed - now fetched live from Finnhub API) -
 
@@ -909,12 +909,12 @@ const WATCH = [
 const BASE = {SPY:562,QQQ:480,AAPL:213,MSFT:419,GOOGL:173,AMZN:199,NVDA:875,META:572,TSLA:175,AVGO:185,AMD:165,PLTR:24,IWM:197,XOM:107,CVX:152,JPM:198,BAC:42,SOFI:14,COIN:225,MSTR:385,MARA:18,HOOD:32,CRWD:385,PANW:355,NET:125,SHOP:112,SQ:89,UBER:80,ABNB:155,SNOW:175,DDOG:118,RDDT:135,SNAP:12,ARM:142};
 
 // -- STATE ------------------------------------------------
-let fhKey   = localStorage.getItem(VER+'_fh') || '';
-let trToken = localStorage.getItem(VER+'_tr') || '';
-let trBase  = localStorage.getItem(VER+'_trb') || 'https://api.tradier.com';
+let fhKey   = localStorage.getItem(V+'_fh') || '';
+let trToken = localStorage.getItem(V+'_tr') || '';
+let trBase  = localStorage.getItem(V+'_trb') || 'https://api.tradier.com';
 // Separate lists: dashboard tape vs scanner
-let dashTickers = JSON.parse(localStorage.getItem(VER+'_dash') || 'null') || [...WATCH];
-let scanTickers = JSON.parse(localStorage.getItem(VER+'_scan') || 'null') || [...WATCH];
+let dashTickers = JSON.parse(localStorage.getItem(V+'_dash') || 'null') || [...WATCH];
+let scanTickers = JSON.parse(localStorage.getItem(V+'_scan') || 'null') || [...WATCH];
 let prices  = {};   // {SYM: {price, open, high, low, pct, vol}}
 let candles = {};   // {SYM: [{o,h,l,c,v,t}, ...]}  last 30 5-min candles
 let curCandle = {}; // {SYM: {o,h,l,c,v,t}}  in-progress candle
@@ -927,24 +927,24 @@ let schedTimer  = null;
 let newsOpen    = false;
 let closingId   = null;
 let firedAlerts = {};
-let manualPins  = JSON.parse(localStorage.getItem(VER+'_pins') || '[]');
-let journal     = JSON.parse(localStorage.getItem(VER+'_j')    || '[]');
+let manualPins  = JSON.parse(localStorage.getItem(V+'_pins') || '[]');
+let journal     = JSON.parse(localStorage.getItem(V+'_j')    || '[]');
 let scanResults = {calls:[], puts:[], ts:0};
-let totd        = JSON.parse(localStorage.getItem(VER+'_totd') || 'null');
-let sotw        = JSON.parse(localStorage.getItem(VER+'_sotw') || 'null');
+let totd        = JSON.parse(localStorage.getItem(V+'_totd') || 'null');
+let sotw        = JSON.parse(localStorage.getItem(V+'_sotw') || 'null');
 
 // -- LOCK -------------------------------------------------
-if(localStorage.getItem(VER+'_pver') !== VER){
-  localStorage.removeItem(VER+'_auth');
-  localStorage.setItem(VER+'_pver', VER);
+if(localStorage.getItem(V+'_pver') !== V){
+  localStorage.removeItem(V+'_auth');
+  localStorage.setItem(V+'_pver', V);
 }
 document.getElementById('passInp').addEventListener('keydown', e=>{ if(e.key==='Enter') tryUnlock(); });
-if(localStorage.getItem(VER+'_auth') === 'true') boot();
+if(localStorage.getItem(V+'_auth') === 'true') boot();
 
 function tryUnlock(){
   const v = document.getElementById('passInp').value;
   if(v === PW){
-    localStorage.setItem(VER+'_auth','true');
+    localStorage.setItem(V+'_auth','true');
     boot();
   } else {
     const i = document.getElementById('passInp');
@@ -1272,7 +1272,7 @@ async function trGet(path){
     try{
       const r=await fetch(base+path,{headers:{'Authorization':'Bearer '+trToken,'Accept':'application/json'}});
       if(r.ok){
-        if(base!==trBase){trBase=base;localStorage.setItem(VER+'_trb',base);addLog('ok','Tradier: using '+(base.includes('sandbox')?'sandbox':'production'));}
+        if(base!==trBase){trBase=base;localStorage.setItem(V+'_trb',base);addLog('ok','Tradier: using '+(base.includes('sandbox')?'sandbox':'production'));}
         return r.json();
       }
     }catch(e){}
@@ -1447,7 +1447,7 @@ async function doScan(){
   if(calls[0]){
     const c=calls[0];
     totd={...c,postedAt:Date.now()};
-    localStorage.setItem(VER+'_totd',JSON.stringify(totd));
+    localStorage.setItem(V+'_totd',JSON.stringify(totd));
   }
   // SOTW from highest score regardless of direction (if Monday or none set)
   const allRes=[...calls,...puts].sort((a,b)=>b.score-a.score);
@@ -1456,7 +1456,7 @@ async function doScan(){
     const swAsk=(sw.ask*1.25).toFixed(2);
     const swQty=Math.max(1,Math.floor(budget/(parseFloat(swAsk)*100)));
     sotw={...sw,ask:parseFloat(swAsk),qty:swQty,cost:Math.round(swQty*swAsk*100),strat:'Swing — '+sw.strat+' + HTF Alignment',nextStep:'Enter this week, 7–14 DTE. Exit before any earnings.',expiry:sotwExp(),weekOf:getMon(),postedAt:Date.now()};
-    localStorage.setItem(VER+'_sotw',JSON.stringify(sotw));
+    localStorage.setItem(V+'_sotw',JSON.stringify(sotw));
   }
 
   try{renderPlays();seedOptBases();}catch(e){console.error('renderPlays error:',e);}
@@ -1467,7 +1467,7 @@ async function doScan(){
 
 // -- SCHEDULE ----------------------------------------------
 const SCHED_MINS=[6*60+30,9*60,11*60];
-let schedDone=new Set(JSON.parse(localStorage.getItem(VER+'_sched')||'[]'));
+let schedDone=new Set(JSON.parse(localStorage.getItem(V+'_sched')||'[]'));
 
 function checkSchedule(){
   const pst=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles'}));
@@ -1475,10 +1475,10 @@ function checkSchedule(){
   const mins=pst.getHours()*60+pst.getMinutes();
 
   // Reset daily
-  if(localStorage.getItem(VER+'_day')!==today){
-    localStorage.setItem(VER+'_day',today);
-    schedDone=new Set();localStorage.setItem(VER+'_sched','[]');
-    totd=null;localStorage.removeItem(VER+'_totd');
+  if(localStorage.getItem(V+'_day')!==today){
+    localStorage.setItem(V+'_day',today);
+    schedDone=new Set();localStorage.setItem(V+'_sched','[]');
+    totd=null;localStorage.removeItem(V+'_totd');
   }
 
   // Update clock-based status
@@ -1504,7 +1504,7 @@ function checkSchedule(){
     const key=today+'-'+t;
     if(Math.abs(mins-t)<=1&&!schedDone.has(key)){
       schedDone.add(key);
-      localStorage.setItem(VER+'_sched',JSON.stringify([...schedDone]));
+      localStorage.setItem(V+'_sched',JSON.stringify([...schedDone]));
       runScan();
     }
   }
@@ -1850,8 +1850,8 @@ const TICKER_GROUPS = [
 let tickerMgrOpen = false;
 let scanlistOpen  = false;
 
-function saveDash(){ localStorage.setItem(VER+'_dash', JSON.stringify(dashTickers)); }
-function saveScan(){ localStorage.setItem(VER+'_scan', JSON.stringify(scanTickers)); }
+function saveDash(){ localStorage.setItem(V+'_dash', JSON.stringify(dashTickers)); }
+function saveScan(){ localStorage.setItem(V+'_scan', JSON.stringify(scanTickers)); }
 
 function toggleTickerMgr(){
   tickerMgrOpen = !tickerMgrOpen;
@@ -2020,12 +2020,12 @@ function postPin(){
   if(!sym||!ask){toast('Symbol and ask price required');return;}
   const pin={sym,dir,strike,expiry:exp,ask,qty,cost:Math.round(ask*qty*100),strat,sigs:[],score:0,price:prices[sym]?.price||0,nextStep:'Manual callout — enter in TOS.',postedAt:Date.now(),real:false};
   manualPins.unshift(pin);
-  localStorage.setItem(VER+'_pins',JSON.stringify(manualPins.slice(0,10)));
+  localStorage.setItem(V+'_pins',JSON.stringify(manualPins.slice(0,10)));
   togglePinForm();renderPlays();toast('📌 '+sym+' '+dir+' pinned');
 }
 function removePin(sym,dir){
   manualPins=manualPins.filter(p=>!(p.sym===sym&&p.dir===dir));
-  localStorage.setItem(VER+'_pins',JSON.stringify(manualPins));
+  localStorage.setItem(V+'_pins',JSON.stringify(manualPins));
   renderPlays();toast(sym+' pin removed');
 }
 
@@ -2334,14 +2334,14 @@ function confirmClose(){
   toast(j.sym+' closed — '+j.status+' '+(j.pnlDollar>=0?'+':'')+'$'+Math.abs(j.pnlDollar));
 }
 function delJe(id){journal=journal.filter(j=>j.id!==id);saveJournal();toast('Deleted');}
-function saveJournal(){localStorage.setItem(VER+'_j',JSON.stringify(journal.slice(0,200)));renderJournal();}
+function saveJournal(){localStorage.setItem(V+'_j',JSON.stringify(journal.slice(0,200)));renderJournal();}
 
 // -- SETUP -------------------------------------------------
 function saveFh(){
   const key=document.getElementById('fhInp').value.trim();
   if(!key){setSetupStatus('fhStatus','Enter a key','warn');return;}
   fhKey=key;
-  localStorage.setItem(VER+'_fh',fhKey);
+  localStorage.setItem(V+'_fh',fhKey);
   setSetupStatus('fhStatus','Key saved — connecting WebSocket...','ok');
   ticks=0;
   connectWS();
@@ -2350,10 +2350,10 @@ function saveTr(){
   const key=document.getElementById('trInp').value.trim();
   if(!key){setSetupStatus('trStatus','Enter a token','warn');return;}
   trToken=key;
-  localStorage.setItem(VER+'_tr',trToken);
+  localStorage.setItem(V+'_tr',trToken);
   // Reset base URL so it auto-detects
   trBase='https://api.tradier.com';
-  localStorage.setItem(VER+'_trb',trBase);
+  localStorage.setItem(V+'_trb',trBase);
   setSetupStatus('trStatus','Token saved — will auto-detect production vs sandbox','ok');
   toast('Tradier saved — run scanner to load real option chains');
 }
