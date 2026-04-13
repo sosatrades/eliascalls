@@ -2384,11 +2384,6 @@ function buildAllTapes(){
   ['tape0','tape1','tape2','tape3','tape4'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=h;});
 }
 
-function goTab(id){
-  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['plays','premkt','postmkt','scanner','journal','setup'][i]===id));
-  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));
-}
-
 function setWsDot(state,label){
   const d=document.getElementById('wsDot'),t=document.getElementById('wsStatusTxt');
   if(d){d.className='status-dot';if(state==='live')d.classList.add('live');else if(state==='conn')d.classList.add('conn');else if(state==='err')d.classList.add('err');}
@@ -2695,10 +2690,29 @@ function initNews(){
   const yd=new Date(now-86400000).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'America/Los_Angeles'});
   const s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   s('newsTodayDate',td); s('newsYestDate',yd);
-  // Load real news
-  loadAllNews();
-  // Auto-refresh every 10 minutes
-  setInterval(()=>{ newsCache.fetched=0; loadAllNews(); }, 10*60*1000);
+
+  // Set badge to show ready state — don't auto-fetch on load
+  // News loads when user opens the dropdown or navigates to Pre/Post-Market tab
+  const badge=document.getElementById('newsLiveBadge');
+  if(badge){
+    if(fhKey){
+      badge.textContent='tap to load';
+      badge.style.cssText='font-family:var(--mono);font-size:9px;color:var(--bl);padding:1px 6px;border-radius:3px;background:var(--blbg);border:1px solid var(--blb)';
+    } else {
+      badge.textContent='needs key';
+      badge.style.cssText='font-family:var(--mono);font-size:9px;color:var(--t3);padding:1px 6px;border-radius:3px;background:#1A1A1A;border:1px solid var(--line2)';
+    }
+  }
+
+  // Set placeholder text in news items (not loading spinner)
+  const placeholder='<div style="padding:12px 13px;font-family:var(--mono);font-size:10px;color:var(--t3)">Tap the news bar above to load real market news from Finnhub</div>';
+  const nte=document.getElementById('newsTodayItems'); if(nte) nte.innerHTML=placeholder;
+  const nye=document.getElementById('newsYestItems'); if(nye) nye.innerHTML=placeholder;
+
+  // Auto-refresh every 10 minutes — but only if already loaded once
+  setInterval(()=>{
+    if(newsCache.fetched) { newsCache.fetched=0; loadAllNews(); }
+  }, 10*60*1000);
 }
 
 function toggleNews(){
@@ -2709,8 +2723,17 @@ function toggleNews(){
   if(body) body.classList.toggle('open',newsOpen);
   if(arr)  arr.classList.toggle('open',newsOpen);
   if(toggle) toggle.classList.toggle('open',newsOpen);
-  // Load news on first open
-  if(newsOpen && fhKey && !newsCache.fetched) loadAllNews();
+  // Load news the first time the dropdown is opened
+  if(newsOpen && fhKey && !newsCache.fetched && !newsFetching) loadAllNews();
+}
+
+function goTab(id){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['plays','premkt','postmkt','scanner','journal','setup'][i]===id));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));
+  // Load news when Pre-Market or Post-Market tab is opened
+  if((id==='premkt'||id==='postmkt') && fhKey && !newsCache.fetched && !newsFetching){
+    loadAllNews();
+  }
 }
 
 // -- ALERT POPUP -------------------------------------------
