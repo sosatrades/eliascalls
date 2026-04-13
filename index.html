@@ -887,17 +887,17 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 <div id="toast"></div>
 
 <script>
-// ════════════════════════════════════════════════════════
-// POCKET EDGE v4 — CLEAN REBUILD
+// --------------------------------------------------------
+// POCKET EDGE v4 - CLEAN REBUILD
 // Finnhub WebSocket → Live TA → Tradier option chains
-// ════════════════════════════════════════════════════════
+// --------------------------------------------------------
 
 const PW  = '2026';
 const VER = 'pe4';
 
-// ── NEWS DATA (removed — now fetched live from Finnhub API) ─
+// -- NEWS DATA (removed - now fetched live from Finnhub API) -
 
-// Watchlist — subscribed via WebSocket, scanned by TA
+// Watchlist - subscribed via WebSocket, scanned by TA
 const WATCH = [
   'SPY','QQQ','AAPL','MSFT','GOOGL','AMZN','NVDA','META','TSLA',
   'AVGO','AMD','PLTR','IWM','XOM','CVX','JPM','BAC',
@@ -908,7 +908,7 @@ const WATCH = [
 // Simulated base prices (used when market closed or no key)
 const BASE = {SPY:562,QQQ:480,AAPL:213,MSFT:419,GOOGL:173,AMZN:199,NVDA:875,META:572,TSLA:175,AVGO:185,AMD:165,PLTR:24,IWM:197,XOM:107,CVX:152,JPM:198,BAC:42,SOFI:14,COIN:225,MSTR:385,MARA:18,HOOD:32,CRWD:385,PANW:355,NET:125,SHOP:112,SQ:89,UBER:80,ABNB:155,SNOW:175,DDOG:118,RDDT:135,SNAP:12,ARM:142};
 
-// ── STATE ────────────────────────────────────────────────
+// -- STATE ------------------------------------------------
 let fhKey   = localStorage.getItem(VER+'_fh') || '';
 let trToken = localStorage.getItem(VER+'_tr') || '';
 let trBase  = localStorage.getItem(VER+'_trb') || 'https://api.tradier.com';
@@ -933,7 +933,7 @@ let scanResults = {calls:[], puts:[], ts:0};
 let totd        = JSON.parse(localStorage.getItem(VER+'_totd') || 'null');
 let sotw        = JSON.parse(localStorage.getItem(VER+'_sotw') || 'null');
 
-// ── LOCK ─────────────────────────────────────────────────
+// -- LOCK -------------------------------------------------
 if(localStorage.getItem(VER+'_pver') !== VER){
   localStorage.removeItem(VER+'_auth');
   localStorage.setItem(VER+'_pver', VER);
@@ -955,7 +955,7 @@ function tryUnlock(){
   }
 }
 
-// ── BOOT ─────────────────────────────────────────────────
+// -- BOOT -------------------------------------------------
 function boot(){
   document.getElementById('lockScreen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
@@ -999,7 +999,7 @@ function boot(){
   checkSchedule();
 }
 
-// ── SEED PRICES (demo/closed market) ─────────────────────
+// -- SEED PRICES (demo/closed market) ---------------------
 function seedAllPrices(){
   [...new Set([...WATCH,...dashTickers,...scanTickers])].forEach(s=>{
     const b = BASE[s] || 100;
@@ -1023,7 +1023,7 @@ function seedCandles(sym, base){
   }
 }
 
-// ── WEBSOCKET ─────────────────────────────────────────────
+// -- WEBSOCKET ---------------------------------------------
 function connectWS(){
   if(ws){try{ws.close();}catch(e){}}
   setWsDot('conn','Connecting...');
@@ -1125,7 +1125,7 @@ function ingestTick(sym, price, vol){
   }
 }
 
-// ── TA ENGINE ─────────────────────────────────────────────
+// -- TA ENGINE ---------------------------------------------
 function getCandlesArr(sym){
   const h=candles[sym]||[];
   const cc=curCandle[sym];
@@ -1173,7 +1173,7 @@ function analyze(sym){
   const curVol = vols[vols.length-1]||0;
   const volR   = curVol/avgVol;
 
-  // ORB = first 3 candles — ONLY valid if market has been open and we have real ticks
+  // ORB = first 3 candles - ONLY valid if market has been open and we have real ticks
   // seeded candles are random and should NOT generate ORB signals
   const hasRealData = ticks > 20; // only trust ORB when we have real WebSocket ticks
   const orbC = hasRealData ? cands.slice(0,3) : [];
@@ -1211,7 +1211,7 @@ function analyze(sym){
   if(orbH&&orbL){
     if(cur>orbH){cSigs.push('ORB breakout ✓');cScore+=20;}
     else if(cur<orbL){pSigs.push('ORB breakdown ✓');pScore+=20;}
-    // Note: price inside ORB range is neutral — not a signal either way
+    // Note: price inside ORB range is neutral - not a signal either way
   }
   if(strat==='2u'){cSigs.push('S.T.R.A.T 2U');cScore+=12;}
   else if(strat==='2d'){pSigs.push('S.T.R.A.T 2D');pScore+=12;}
@@ -1225,7 +1225,7 @@ function analyze(sym){
   const cAsk    = Math.max(0.20,(Math.abs(cur-cStrike)*0.07+0.55)).toFixed(2);
   const pAsk    = Math.max(0.20,(Math.abs(cur-pStrike)*0.07+0.55)).toFixed(2);
 
-  // Next step — specific to actual confirmed strategy, honest about market status
+  // Next step - specific to actual confirmed strategy, honest about market status
   const mktOpen = isMarketHours();
   const mktNote = mktOpen ? '' : ' (market closed — verify at open)';
 
@@ -1262,7 +1262,7 @@ function analyze(sym){
   return{sym,callOk:cScore>=35,putOk:pScore>=35,callScore:cScore,putScore:pScore,callSigs:cSigs,putSigs:pSigs,callStrat:cStrat,putStrat:pStrat,orbH,orbL,vwap,ema9,rsi,volR,callStrike:cStrike,putStrike:pStrike,callAsk:parseFloat(cAsk),putAsk:parseFloat(pAsk),callNext:cNext,putNext:pNext};
 }
 
-// ── TRADIER ───────────────────────────────────────────────
+// -- TRADIER -----------------------------------------------
 async function trGet(path){
   if(!trToken) return null;
   const urls=['https://api.tradier.com','https://sandbox.tradier.com'];
@@ -1319,20 +1319,33 @@ function pickOption(chain, dir, budget){
   }).filter(o=>o._s>-50).sort((a,b)=>b._s-a._s)[0]||null;
 }
 
-// ── SCANNER ───────────────────────────────────────────────
+// -- SCANNER -----------------------------------------------
 async function runScan(){
   if(scanRunning) return;
   scanRunning=true;
 
-  // Reset UI
   const btn=document.getElementById('scRunBtn');
-  btn.disabled=true;btn.textContent='Scanning...';
+  if(btn){btn.disabled=true;btn.textContent='Scanning...';}
   document.getElementById('scProg').style.display='block';
   document.getElementById('scRes').style.display='none';
   document.getElementById('scLog').innerHTML='';
   document.getElementById('scFill').style.width='0';
   setSbState('run','Scanning '+scanTickers.length+' tickers...');
 
+  try{
+    await doScan();
+  }catch(e){
+    console.error('Scanner error:',e);
+    addLog('err','Scanner error: '+e.message+' — check console');
+    setSbState('idle','Scanner error. Try again.');
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='⚡ Scan watchlist now';}
+    document.getElementById('scProg').style.display='none';
+    scanRunning=false;
+  }
+}
+
+async function doScan(){
   const budget=500;
   const calls=[], puts=[];
 
@@ -1446,16 +1459,13 @@ async function runScan(){
     localStorage.setItem(VER+'_sotw',JSON.stringify(sotw));
   }
 
-  renderPlays();
-  seedOptBases();
-  renderScanResults();
+  try{renderPlays();seedOptBases();}catch(e){console.error('renderPlays error:',e);}
+  try{renderScanResults();}catch(e){console.error('renderScanResults error:',e);addLog('err','Render error: '+e.message);}
   const msg=calls.length||puts.length?'Scan done — '+calls.length+' calls · '+puts.length+' puts'+(trToken?' · Tradier chains loaded':' · add Tradier for real data'):'No setups found — need more WebSocket data or market is choppy';
   setSbState(calls.length||puts.length?'ok':'idle',msg);
-  btn.disabled=false;btn.textContent='⚡ Scan watchlist now';
-  scanRunning=false;
 }
 
-// ── SCHEDULE ──────────────────────────────────────────────
+// -- SCHEDULE ----------------------------------------------
 const SCHED_MINS=[6*60+30,9*60,11*60];
 let schedDone=new Set(JSON.parse(localStorage.getItem(VER+'_sched')||'[]'));
 
@@ -1500,7 +1510,7 @@ function checkSchedule(){
   }
   // SOTW Monday
   if(pst.getDay()===1&&(!sotw||sotw.weekOf!==getMon())) runScan();
-  // Continuous — every 60s during market
+  // Continuous - every 60s during market
   if(scanResults.ts>0&&Date.now()-scanResults.ts>55000) runScan();
 }
 
@@ -1514,7 +1524,7 @@ function nextExpiry(){const d=new Date();d.setDate(d.getDate()+(5-d.getDay()+7)%
 function sotwExp(){const d=new Date();d.setDate(d.getDate()+14);return (d.getMonth()+1)+'/'+d.getDate();}
 function ago(ts){const s=Math.floor((Date.now()-ts)/1000);if(s<60)return s+'s ago';if(s<3600)return Math.floor(s/60)+'m ago';return Math.floor(s/3600)+'h ago';}
 
-// ── RENDER PLAYS ──────────────────────────────────────────
+// -- RENDER PLAYS ------------------------------------------
 function renderPlays(){
   const wrap=document.getElementById('playsCards');
   if(!wrap) return;
@@ -1711,7 +1721,7 @@ function buildCard(r, type){
   </div>`;
 }
 
-// ── SCANNER RESULTS ───────────────────────────────────────
+// -- SCANNER RESULTS ---------------------------------------
 function renderScanResults(){
   const {calls,puts}=scanResults;
   const wn=document.getElementById('scWinNote');
@@ -1771,7 +1781,7 @@ function buildDD(r,rank,type){
   </div>`;
 }
 
-// ── SCORE BREAKDOWN ──────────────────────────────────────
+// -- SCORE BREAKDOWN --------------------------------------
 // Point values matching the analyze() function exactly
 const SIG_PTS = {
   '9 EMA > 21 EMA':15, '9 EMA < 21 EMA':15,
@@ -1781,7 +1791,7 @@ const SIG_PTS = {
   'S.T.R.A.T 2U':12,  'S.T.R.A.T 2D':12,
   'Outside bar':6,
 };
-// RSI and volume are dynamic — parse from label
+// RSI and volume are dynamic - parse from label
 function getSigPts(label){
   if(SIG_PTS[label]) return SIG_PTS[label];
   if(label.startsWith('Vol')){
@@ -1862,7 +1872,7 @@ function renderTickerMgr(){
   const ct = document.getElementById('tickerCount');
   if(ct) ct.textContent = dashTickers.length + ' active';
 
-  // Quick add chips — grouped
+  // Quick add chips - grouped
   const qEl = document.getElementById('tmgrQuick');
   if(qEl){
     qEl.innerHTML = TICKER_GROUPS.map(g=>`
@@ -1874,7 +1884,7 @@ function renderTickerMgr(){
     `).join('');
   }
 
-  // Active chips — click to remove
+  // Active chips - click to remove
   const aEl = document.getElementById('tmgrActive');
   if(aEl){
     aEl.innerHTML = dashTickers.map(t=>
@@ -1994,7 +2004,7 @@ function resetScanList(){
   toast('Scan list reset to defaults');
 }
 
-// ── MANUAL PIN ────────────────────────────────────────────
+// -- MANUAL PIN --------------------------------------------
 function togglePinForm(){
   const f=document.getElementById('pinForm');
   f.style.display=f.style.display==='none'?'block':'none';
@@ -2019,7 +2029,7 @@ function removePin(sym,dir){
   renderPlays();toast(sym+' pin removed');
 }
 
-// ── TP CALC ───────────────────────────────────────────────
+// -- TP CALC -----------------------------------------------
 function calcTP(px,sp,tp1p,tp2p,tgp){
   const fi=document.getElementById(px+'F');
   const qi=document.getElementById(px+'Q');
@@ -2047,7 +2057,7 @@ function calcTP(px,sp,tp1p,tp2p,tgp){
   toast('Stop $'+s.toFixed(2)+' · TP1 $'+t1.toFixed(2)+' · TP2 $'+t2.toFixed(2));
 }
 
-// ── LIVE OPTION PRICE ESTIMATOR ──────────────────────────
+// -- LIVE OPTION PRICE ESTIMATOR --------------------------
 // Estimates option value from stock price movement using simplified delta model
 function estimateOptionFromStock(stockPrice, strike, dir, baseAsk, baseDelta, baseStock){
   if(!baseAsk||!baseStock||baseAsk<=0) return baseAsk;
@@ -2068,7 +2078,7 @@ function registerOptBase(prefix, sym, dir, strike, ask, delta){
   }
 }
 
-// Call this when prices update — refreshes all visible option price displays
+// Call this when prices update - refreshes all visible option price displays
 function updateOptLivePrices(){
   Object.keys(optBases).forEach(prefix=>{
     const ob = optBases[prefix];
@@ -2091,7 +2101,7 @@ function updateOptLivePrices(){
   });
 }
 
-// ── LADDER ────────────────────────────────────────────────
+// -- LADDER ------------------------------------------------
 function buildDefaultLadder(ask, qty, isCall, prefix){
   const stop  = ask*0.60;
   const tp1   = ask*1.30;
@@ -2170,7 +2180,7 @@ function calcLadder(prefix, isCall, stopPct, tp1Pct, tp2Pct, runnerPct){
   toast('Ladder set — Stop $'+stop.toFixed(2)+' · TP1 $'+tp1.toFixed(2)+' · Runner $'+runner.toFixed(2));
 }
 
-// ── WIN RATE NOTE ─────────────────────────────────────────
+// -- WIN RATE NOTE -----------------------------------------
 // Added to scan results and plays section
 function winRateNote(){
   return `<div style="background:#111;border:1px solid var(--line2);border-radius:10px;padding:12px;margin-bottom:12px">
@@ -2326,7 +2336,7 @@ function confirmClose(){
 function delJe(id){journal=journal.filter(j=>j.id!==id);saveJournal();toast('Deleted');}
 function saveJournal(){localStorage.setItem(VER+'_j',JSON.stringify(journal.slice(0,200)));renderJournal();}
 
-// ── SETUP ─────────────────────────────────────────────────
+// -- SETUP -------------------------------------------------
 function saveFh(){
   const key=document.getElementById('fhInp').value.trim();
   if(!key){setSetupStatus('fhStatus','Enter a key','warn');return;}
@@ -2352,7 +2362,7 @@ function setSetupStatus(id,msg,type){
   if(el){el.textContent=msg;el.style.color=type==='ok'?'var(--g)':type==='warn'?'var(--a)':'var(--r)';}
 }
 
-// ── UI HELPERS ────────────────────────────────────────────
+// -- UI HELPERS --------------------------------------------
 function buildMktBar(){
   const bar=document.getElementById('mktBar');if(!bar) return;
   bar.innerHTML=dashTickers.slice(0,12).map(s=>{
@@ -2414,104 +2424,66 @@ function initClock(){
   tick();setInterval(tick,1000);
 }
 
-// ── NEWS ──────────────────────────────────────────────────
+// -- NEWS --------------------------------------------------
 
-// ── LIVE NEWS (Finnhub API) ───────────────────────────────
-let newsCache = {general:[], company:[], ah:[], fetched:0};
+// -- LIVE NEWS (Finnhub API) -------------------------------
+let newsCache = {general:[], company:[], fetched:0, badKey:false, noKey:false};
 let newsFetching = false;
 
-async function fetchNews(){
-  if(!fhKey){
-    newsCache.noKey = true;
-    return null;
-  }
-  // Basic key sanity check — Finnhub keys are ~20 chars
-  if(fhKey.length < 10){
-    newsCache.noKey = true;
-    return null;
-  }
-  if(newsFetching) return newsCache.fetched ? newsCache : null;
-  // Cache for 10 minutes
-  if(newsCache.fetched && Date.now()-newsCache.fetched < 10*60*1000) return newsCache;
-  newsFetching = true;
-  newsCache.noKey = false;
+// Fetch with timeout - 8s per request so news never hangs
+function fetchTimeout(url, ms){
+  ms = ms || 8000;
+  var controller = new AbortController();
+  var timer = setTimeout(function(){ controller.abort(); }, ms);
+  return fetch(url, {signal: controller.signal}).finally(function(){ clearTimeout(timer); });
+}
 
-  const today = new Date().toISOString().split('T')[0];
-  const yest  = new Date(Date.now()-86400000).toISOString().split('T')[0];
+async function fetchNews(){
+  if(!fhKey){ newsCache.noKey=true; return null; }
+  if(fhKey.length<10){ newsCache.noKey=true; return null; }
+  if(newsFetching) return newsCache.fetched ? newsCache : null;
+  if(newsCache.fetched && Date.now()-newsCache.fetched < 10*60*1000) return newsCache;
+  newsFetching=true;
+  newsCache.noKey=false;
+
+  const today=new Date().toISOString().split('T')[0];
+  const yest=new Date(Date.now()-86400000).toISOString().split('T')[0];
 
   try{
-    // General market news — single fetch, handles CORS gracefully
-    const gRes = await fetch(
-      `https://finnhub.io/api/v1/news?category=general&token=${fhKey}`,
-      {method:'GET', headers:{}}
-    );
-
-    if(gRes.status===401||gRes.status===403){
-      newsFetching=false;
-      newsCache.badKey=true;
-      return null;
-    }
-
-    if(!gRes.ok){
-      newsFetching=false;
-      console.warn('News fetch HTTP error:',gRes.status);
-      return null;
-    }
-
-    const gData = await gRes.json();
-    newsCache.badKey = false;
-
-    // Dedupe by headline
-    const seen = new Set();
-    const general = (Array.isArray(gData) ? gData : [])
-      .filter(n=>n.headline && n.datetime)
-      .filter(n=>{ if(seen.has(n.headline)) return false; seen.add(n.headline); return true; })
-      .sort((a,b)=>b.datetime-a.datetime)
-      .slice(0,40);
-
-    // Company news — only fetch if general succeeded, with rate limiting
-    const companyNews = [];
-    const topTickers = scanTickers.slice(0,4); // use their actual scan list
+    const gRes=await fetchTimeout('https://finnhub.io/api/v1/news?category=general&token='+fhKey);
+    if(gRes.status===401||gRes.status===403){ newsFetching=false; newsCache.badKey=true; return null; }
+    if(!gRes.ok){ newsFetching=false; return null; }
+    const gData=await gRes.json();
+    newsCache.badKey=false;
+    const seen=new Set();
+    const general=(Array.isArray(gData)?gData:[])
+      .filter(n=>n.headline&&n.datetime)
+      .filter(n=>{ if(seen.has(n.headline))return false; seen.add(n.headline); return true; })
+      .sort((a,b)=>b.datetime-a.datetime).slice(0,40);
+    const companyNews=[];
+    const topTickers=scanTickers.slice(0,4);
     for(const sym of topTickers){
       try{
-        const cRes = await fetch(
-          `https://finnhub.io/api/v1/company-news?symbol=${sym}&from=${yest}&to=${today}&token=${fhKey}`,
-          {method:'GET', headers:{}}
-        );
+        const cRes=await fetchTimeout('https://finnhub.io/api/v1/company-news?symbol='+sym+'&from='+yest+'&to='+today+'&token='+fhKey);
         if(cRes.ok){
-          const cData = await cRes.json();
+          const cData=await cRes.json();
           (Array.isArray(cData)?cData:[]).slice(0,4).forEach(n=>{
-            if(n.headline&&!seen.has(n.headline)){
-              seen.add(n.headline);
-              companyNews.push({...n,_sym:sym});
-            }
+            if(n.headline&&!seen.has(n.headline)){ seen.add(n.headline); companyNews.push(Object.assign({},n,{_sym:sym})); }
           });
         }
       }catch(e){}
       await new Promise(r=>setTimeout(r,200));
     }
-
-    newsCache = {
-      general,
-      company: companyNews.sort((a,b)=>b.datetime-a.datetime),
-      fetched: Date.now(),
-      badKey: false,
-      noKey: false
-    };
-
+    newsCache={general,company:companyNews.sort((a,b)=>b.datetime-a.datetime),fetched:Date.now(),badKey:false,noKey:false};
   }catch(e){
-    console.warn('News fetch error:',e);
-    // "Failed to fetch" = network error or CORS
-    // Most likely cause: bad/expired key stored from before
-    newsCache.fetchError = e.message;
+    console.warn('News fetch error:',e.message);
+    newsCache.fetchError=e.message;
     newsFetching=false;
     return null;
   }
-
   newsFetching=false;
   return newsCache;
 }
-
 function tsToTime(ts){
   // Finnhub datetime is unix seconds
   const d = new Date(ts*1000);
@@ -2623,7 +2595,10 @@ async function loadAllNews(){
   const pm=document.getElementById('pmContent'); if(pm) pm.innerHTML=`<div class="news-group"><div class="news-group-hdr"><span class="ng-lbl">Loading...</span></div>${loading}</div>`;
   const po=document.getElementById('poContent'); if(po) po.innerHTML=`<div class="news-group"><div class="news-group-hdr"><span class="ng-lbl">Loading...</span></div>${loading}</div>`;
 
-  const cache = await fetchNews();
+  const cache = await Promise.race([
+    fetchNews(),
+    new Promise(r=>setTimeout(()=>r(null), 12000)) // 12s overall timeout
+  ]);
 
   if(!cache || (!cache.general?.length && !cache.company?.length)){
     let errMsg;
@@ -2652,7 +2627,7 @@ async function loadAllNews(){
   const yesterdayNews = allNews.filter(n=>isYesterday(n.datetime));
   const ahNews = allNews.filter(n=>isAfterHours(n.datetime)&&(isToday(n.datetime)||isYesterday(n.datetime)));
 
-  // ── PLAYS DROPDOWN (today only, top 8) ─────────────────
+  // -- PLAYS DROPDOWN (today only, top 8) -----------------
   const todayTop = todayNews.slice(0,8);
   const nte=document.getElementById('newsTodayItems');
   const nye=document.getElementById('newsYestItems');
@@ -2671,7 +2646,7 @@ async function loadAllNews(){
   }
   if(hint && todayTop.length) hint.textContent = todayTop.length+' stories today · tap to expand';
 
-  // ── PRE-MARKET PAGE (full feed) ─────────────────────────
+  // -- PRE-MARKET PAGE (full feed) -------------------------
   if(pm){
     const preItems = todayNews.slice(0,20);
     const yestItems = yesterdayNews.slice(0,10);
@@ -2690,7 +2665,7 @@ async function loadAllNews(){
     </div>`;
   }
 
-  // ── POST-MARKET PAGE (after-hours news + last 4 hours) ──
+  // -- POST-MARKET PAGE (after-hours news + last 4 hours) --
   if(po){
     const ahItems = ahNews.slice(0,15);
     const recentItems = allNews.filter(n=>{
@@ -2738,7 +2713,7 @@ function toggleNews(){
   if(newsOpen && fhKey && !newsCache.fetched) loadAllNews();
 }
 
-// ── ALERT POPUP ───────────────────────────────────────────
+// -- ALERT POPUP -------------------------------------------
 function fireAlert(ticker,dir,strat,msg,a,b,c){
   const isC=dir==='CALL';
   const box=document.getElementById('popBox'),head=document.getElementById('popHead');
@@ -2760,7 +2735,7 @@ function fireAlert(ticker,dir,strat,msg,a,b,c){
 }
 function closePop(){document.getElementById('popOv').className='pop-ov';}
 
-// ── MISC ──────────────────────────────────────────────────
+// -- MISC --------------------------------------------------
 function toast(msg){
   const t=document.getElementById('toast');
   t.textContent='✓ '+msg;t.style.display='block';
